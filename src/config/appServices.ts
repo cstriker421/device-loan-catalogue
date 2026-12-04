@@ -34,7 +34,7 @@ export function getDeviceModelRepo(): DeviceModelRepo {
       endpoint,
       database,
       container,
-      key: requireEnv('COSMOS_KEY'),
+      key: process.env.COSMOS_KEY?.trim() || undefined, // unset in Azure: managed identity is used
     });
 
     // One line saying which db this instance talks to (never logs the key)
