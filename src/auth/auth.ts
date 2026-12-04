@@ -66,7 +66,8 @@ export function createAuthenticator(config: AuthConfig, getKey: JWTVerifyGetKey)
       if (error instanceof AuthError) throw error;
       // shortcut: any verification failure, including an unreachable JWKS endpoint, answers 401;
       // upgrade to 503 for key-fetch failures if that ever matters in operation.
-      const reason = (error as { code?: string }).code ?? 'invalid_token';
+      const failure = error as { code?: string; name?: string; cause?: { code?: string } };
+      const reason = failure.code ?? failure.cause?.code ?? failure.name ?? 'invalid_token';
       throw new AuthError(401, 'unauthorized', 'The token is not valid.', reason);
     }
   };

@@ -2,13 +2,13 @@
 // Cosmos settings come from env vars, so each env
 // (dev on machine, test in Azure) can point at its own db
 
-import { createRemoteJWKSet } from 'jose';
 import { CosmosDeviceModelRepo } from '../infra/cosmos-device-model-repo';
 import type { DeviceModelRepo } from '../domain/device-model-repo';
 import { listDeviceModels } from '../app/list-device-models';
 import { getAvailability } from '../app/get-availability';
 import type { AvailabilityResult, LoanClient } from '../app/get-availability';
 import { createAuthenticator } from '../auth/auth';
+import { createCachedJwks } from '../auth/jwks';
 import type { Authenticate } from '../auth/auth';
 
 // Reads a required setting when it is needed (not at import time)
@@ -64,7 +64,7 @@ export function getAuthenticator(): Authenticate {
     }
     authenticator = createAuthenticator(
       { issuer: `https://${domain}/`, audience: requireEnv('AUTH0_AUDIENCE') },
-      createRemoteJWKSet(new URL(`https://${domain}/.well-known/jwks.json`)),
+      createCachedJwks(`https://${domain}/.well-known/jwks.json`),
     );
   }
   return authenticator;
