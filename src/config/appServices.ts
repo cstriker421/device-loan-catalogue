@@ -6,7 +6,8 @@ import { CosmosDeviceModelRepo } from '../infra/cosmos-device-model-repo';
 import type { DeviceModelRepo } from '../domain/device-model-repo';
 import { listDeviceModels } from '../app/list-device-models';
 import { getAvailability } from '../app/get-availability';
-import type { AvailabilityResult, LoanClient } from '../app/get-availability';
+import type { AvailabilityResult } from '../app/get-availability';
+import { createHttpLoanClient } from '../infra/http-loan-client';
 import { createAuthenticator } from '../auth/auth';
 import { createCachedJwks } from '../auth/jwks';
 import type { Authenticate } from '../auth/auth';
@@ -70,14 +71,6 @@ export function getAuthenticator(): Authenticate {
   return authenticator;
 }
 
-// Stand-in until the HTTP client for the Loan Service exists: every call fails,
-// so availability honestly reports "unknown" through the fallback path.
-const unconfiguredLoanClient: LoanClient = {
-  getAvailability: async () => {
-    throw new Error('Loan Service client is not configured');
-  },
-};
-
 const LOAN_TIMEOUT_MS = 2000;
 
 export function getAvailabilityService(): (bearerToken: string) => Promise<AvailabilityResult> {
@@ -85,7 +78,8 @@ export function getAvailabilityService(): (bearerToken: string) => Promise<Avail
     getAvailability(
       {
         listModels: () => listDeviceModels({ repo: getDeviceModelRepo() }),
-        loanClient: unconfiguredLoanClient,
+        // LOAN_API_BASE_URL is the Loan Service's root, e.g. https://<loan-app>.azurewebsites.net
+        loanClient: createHttpLoanClient(requireEnv('LOAN_API_BASE_URL').replace(/\/+$/, ''), LOAN_TIMEOUT_MS),
         timeoutMs: LOAN_TIMEOUT_MS,
       },
       bearerToken,
