@@ -27,7 +27,11 @@ jobs:
         run: npm run build
 
       - name: Run unit tests with coverage
-        run: npm run test:coverage
+        run: npm run test:ci
+
+      - name: Write the test summary
+        if: always()
+        run: node scripts/test-summary.mjs vitest test-results.json coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage report
         if: always()

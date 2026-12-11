@@ -12,7 +12,8 @@
     "start": "func start",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:ci": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=test-results.json --coverage.reporter=text --coverage.reporter=json-summary"
   },
   "dependencies": {
     "@azure/cosmos": "^4.10.1",
